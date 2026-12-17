@@ -1,0 +1,46 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PHAYA Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f3;color:#302823;font:15px Arial,'Noto Sans Thai',sans-serif}header{background:white;border-bottom:1px solid #e7e1db;padding:18px 6%;display:flex;align-items:center;gap:11px;font-size:21px}strong{letter-spacing:2px;color:#97122d}small{color:#837972;font-size:13px}header small{margin-left:auto}main{max-width:1100px;margin:32px auto;padding:0 20px;display:grid;grid-template-columns:40% 1fr;gap:24px}section{background:white;padding:24px;border:1px solid #e7e2dc;border-radius:20px}h2{margin:0;font-size:21px}label{display:block;font-weight:bold;margin:16px 0 6px}input,textarea,button,a{font:inherit;color:inherit;padding:10px 12px;border-radius:10px;background:white;border:1px solid #dedad7;width:100%;outline-color:#aa1833}textarea{resize:vertical;line-height:1.5}button,a{cursor:pointer;text-align:center;text-decoration:none;font-weight:bold}button:hover,a:hover{filter:brightness(.94)}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0;flex:1}.active{border-color:#ad1736;box-shadow:0 0 0 1px #ad1736;color:#a21733}#themes button{padding:5px;font-size:13px}#themes canvas{width:100%;display:block;border-radius:6px;margin-bottom:5px}#preview{display:block;width:100%;max-width:505px;margin:20px auto;border-radius:9px;box-shadow:0 8px 20px #431c2426}#save{background:#aa1532;color:white;border:0;padding:13px}#status{text-align:center;display:block;margin-top:10px}.top{display:flex;justify-content:space-between;align-items:center}#logos button{font-size:14px;padding:10px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:760px){main{display:block;margin:14px auto;padding:0 10px}section{padding:16px;margin-bottom:12px}header small{display:none}}
+</style>
+<header><svg width="36" height="34" viewBox="0 0 40 36" fill="#a71732"><path d="M20 1Q5 17 20 31Q35 17 20 1M2 9Q1 32 18 33Q10 26 10 14M38 9Q39 32 22 33Q30 26 30 14"/></svg><strong>PHAYA</strong> Studio <small>ออกแบบภาพแนวทาง</small></header>
+<main><section><h2>ตั้งค่าภาพ</h2><label>เลือกเทมเพลต</label><div id=extra></div><div id=fields hidden></div><div class=row id=themes></div>
+<div id=classic><div class=row><div><label for=titleIn>หัวข้อ</label><input id=titleIn value="ล.พัฒนา" maxlength=36></div><div><label for=day>วันที่</label><input id=day placeholder="16/12/69" maxlength=24></div></div>
+<label for=focusIn>เลขเน้น</label><input id=focusIn value="6   7" maxlength=20>
+<label for=nums>ชุดตัวเลข <small>สูงสุด 6 บรรทัด</small></label><textarea id=nums rows=3>62   64   68
+92   94   98
+619   710</textarea>
+<label for=foot>ข้อความด้านล่าง</label><input id=foot value="เบิ้ล   66   77" maxlength=48>
+<label>โลโก้</label><div class=row id=logos><button class=active>ดอกบัว</button><button>＋ อัปโหลด</button><button>ไม่ใส่</button></div><input hidden type=file id=file accept="image/png,image/jpeg,image/webp"></div></section>
+<section><div class=top><h2>ตัวอย่างภาพ</h2><small>PNG · 1080 × 1080 px</small></div><canvas width=1080 height=1080 id=preview></canvas><div class=row><button id=make>✧ สร้างภาพ</button><button id=save>↓ ดาวน์โหลด PNG</button></div><small id=status role=status>ตัวอย่างอัปเดตอัตโนมัติ</small></section></main>
+<script>
+const $=id=>document.getElementById(id),themes=[['ทับทิม','#c81c33','#390110'],['อเมทิสต์','#893cc6','#1e0739'],['ไพลิน','#155fc0','#021435']],p=$('preview'),s=$('status'),buttons=[...$('logos').children];let theme=0,mode=0,logo;
+$('day').value=new Date().toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'Asia/Bangkok'});
+function draw(cv,k,mini=false){
+let c=cv.getContext('2d'),[,light,dark]=themes[k],g=c.createRadialGradient(540,350,0,540,500,720);g.addColorStop(0,light);g.addColorStop(1,dark);c.fillStyle=g;c.fillRect(0,0,1080,1080);
+let gold=c.createLinearGradient(0,0,0,175);gold.addColorStop(0,'#b77526');gold.addColorStop(.45,'#fff4be');gold.addColorStop(1,'#ebae4e');
+c.strokeStyle='#ffda88';c.fillStyle='#ffdc86';
+for(let i=1;i<390;i++){c.globalAlpha=.5*Math.abs(Math.sin(i));c.beginPath();c.arc(540+535*Math.sin(i*31),540+535*Math.cos(i*47),i%4,0,7);c.fill()}
+for(let i=0;i<4;i++){c.save();c.translate(i%2?1080:0,i>1?1080:0);c.scale(i%2?-1:1,i>1?-1:1);for(let j=0;j<30;j++){c.globalAlpha=.16+j/100;c.lineWidth=2;c.beginPath();c.moveTo(0,510-j*10);c.bezierCurveTo(160,125+j*8,120+j*5,110,490-j*6,0);c.stroke()}c.restore()}
+c.globalAlpha=1;for(let r of [27,40]){c.lineWidth=r==27?5:2;c.strokeRect(r,r,1080-r*2,1080-r*2)}
+function txt(str,y,size,w=820,col='#fff7de'){c.font='bold '+size+'px Arial,"Noto Sans Thai",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.shadowColor='#24001099';c.shadowBlur=9;c.shadowOffsetY=5;c.fillText(str,540,y,w);c.shadowBlur=c.shadowOffsetY=0}
+function line(y){c.fillStyle='#ffd987';for(let x of [175,565])c.fillRect(x,y,340,3);c.save();c.translate(540,y);c.rotate(.785);c.fillRect(-10,-10,20,20);c.restore()}
+if(!mode||mini){c.save();c.translate(540,mini?705:167);if(mini)c.scale(3.6,3.6);c.fillStyle=gold;for(let i=-2;i<=2;i++){c.save();c.rotate(i*.57);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-45,-48,0,-103);c.quadraticCurveTo(45,-48,0,0);c.fill();c.strokeStyle=dark;c.lineWidth=3;c.stroke();c.restore()}c.restore()}else if(mode==1){let z=Math.min(320/logo.width,116/logo.height);c.drawImage(logo,540-logo.width*z/2,114-logo.height*z/2,logo.width*z,logo.height*z)}
+if(mini)return;
+txt($('titleIn').value,mode==2?165:245,mode==2?120:90,770,'#ffe39a');txt($('day').value,mode==2?267:332,48);line(mode==2?322:383);
+let y=mode==2?338:396;if($('focusIn').value.trim()){txt('เน้น   '+$('focusIn').value,y+81,119,790,'#ffdc78');y+=158}
+let rows=$('nums').value.split('\n').filter(t=>t.trim()),end=$('foot').value?891:999,h=(end-y)/rows.length;rows.forEach((t,i)=>txt(t,y+h*(i+.5),Math.min(145,h*.85),830));if($('foot').value){line(907);txt($('foot').value,974,61,800,'#ffe098')}
+}
+function refresh(){if(typeof customRender=="function"&&window.chosen>=0)return customRender();let ok=$('nums').value.split('\n').filter(t=>t.trim()).length<=6; $('save').removeAttribute('href');s.textContent=ok?'ตัวอย่างอัปเดตอัตโนมัติ':'กรุณาลดชุดตัวเลขให้เหลือไม่เกิน 6 บรรทัด';if(ok)draw(p,theme);return ok}
+themes.forEach(([name],i)=>{let b=document.createElement('button');b.innerHTML='<canvas width=1080 height=1080></canvas>'+name;draw(b.firstChild,i,true);$('themes').append(b);b.onclick=()=>{theme=i;if(window.chosen>=0)classicMode();for(let x of $('themes').children)x.classList.toggle('active',x===b);refresh()};if(!i)b.click()});
+function select(i){mode=i;buttons.forEach((b,j)=>b.classList.toggle('active',j==i));refresh()}
+buttons.forEach((b,i)=>b.onclick=()=>i==1?$('file').click():select(i));
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);try{let im=new Image;im.src=url;await im.decode();logo=im;buttons[1].textContent='เปลี่ยนโลโก้';select(1)}catch{s.textContent='เปิดภาพไม่ได้ ลองใช้ PNG หรือ JPG'}finally{URL.revokeObjectURL(url);e.target.value=''}};
+document.querySelectorAll('input:not([type=file]),textarea').forEach(x=>x.oninput=refresh);
+function build(){if(!refresh())return false;$('save').href=p.toDataURL();$('save').download='PHAYA-'+(window.chosen>=0?(names[chosen]+'-'+(drafts[chosen].d0||'')).replace(/[^ก-๙0-9a-z-]/gi,'-'):$('day').value)+'.png';s.textContent='สร้างภาพแล้ว พร้อมดาวน์โหลด';return true}
+$('make').onclick=build;$('save').onclick=build;
+</script><script src="cards.js"></script></html>
+<style>
+#extra,#themes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}
+#extra button{padding:5px;font-size:14px}#extra canvas{display:block;width:100%;height:88px;object-fit:contain;background:#f7f4ef;border-radius:6px;margin-bottom:3px}
+#themes canvas{height:40px;object-fit:cover}#fields input{text-align:center;font-size:18px;padding:7px}#fields button{margin-top:14px}#fields .row{margin-top:6px}section{min-width:0}main section+section{align-self:start;position:sticky;top:8px}#preview{max-height:65vh;object-fit:contain;width:auto;max-width:100%}
+</style>
